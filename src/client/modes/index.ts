@@ -6,10 +6,14 @@
 import { createRegistry } from "../engine/registry";
 import { balloonAscent } from "./balloon-ascent/engine";
 import { duckDerby } from "./duck-derby/engine";
+import { ghostLadder } from "./ghost-ladder/engine";
 import { marblePinball } from "./marble-pinball/engine";
+import { trackSprint } from "./track-sprint/engine";
 
 export const arcade = createRegistry();
 
 arcade.register(marblePinball);
 arcade.register(duckDerby);
+arcade.register(ghostLadder);
+arcade.register(trackSprint);
 arcade.register(balloonAscent);

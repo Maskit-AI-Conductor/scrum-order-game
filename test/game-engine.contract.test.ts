@@ -126,7 +126,7 @@ for (const id of arcade.available()) {
 }
 
 describe("the arcade", () => {
-  for (const id of ["marble-pinball", "duck-derby", "balloon-ascent"]) {
+  for (const id of ["marble-pinball", "duck-derby", "ghost-ladder", "track-sprint", "balloon-ascent"]) {
     it(`has ${id} available`, () => {
       expect(arcade.available()).toContain(id);
     });
