@@ -4,8 +4,12 @@
  */
 
 import { createRegistry } from "../engine/registry";
+import { balloonAscent } from "./balloon-ascent/engine";
+import { duckDerby } from "./duck-derby/engine";
 import { marblePinball } from "./marble-pinball/engine";
 
 export const arcade = createRegistry();
 
 arcade.register(marblePinball);
+arcade.register(duckDerby);
+arcade.register(balloonAscent);

@@ -25,3 +25,22 @@ export function simulate(mode: GameMode, racers: readonly Racer[], seed: number,
   }
   return { speakingOrder: engine.speakingOrder(), seconds: engine.elapsedMs / 1000, events };
 }
+
+/** A canvas that draws nothing and remembers the text it was asked to draw. */
+export function recordingCanvas(): { context: CanvasRenderingContext2D; texts: Set<string> } {
+  const texts = new Set<string>();
+  const gradient = { addColorStop() {} };
+  const context = new Proxy({} as Record<string, unknown>, {
+    get(target, property: string) {
+      if (property in target) return target[property];
+      if (property === "fillText" || property === "strokeText") return (text: string) => void texts.add(text);
+      if (property.startsWith("create")) return () => gradient;
+      return () => {};
+    },
+    set(target, property: string, value) {
+      target[property] = value;
+      return true;
+    },
+  });
+  return { context: context as unknown as CanvasRenderingContext2D, texts };
+}

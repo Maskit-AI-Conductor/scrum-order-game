@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { arcade } from "../src/client/modes";
-import { people, simulate } from "./support/simulate";
+import { people, recordingCanvas, simulate } from "./support/simulate";
 
 const HEAD_COUNTS = [2, 3, 7, 11];
 const SEEDS = [11, 22, 33, 44, 55];
@@ -90,6 +90,29 @@ for (const id of arcade.available()) {
       }
     }, 120_000);
 
+    it("draws every person with their emoji and name, without drawing changing the Scrum Race", () => {
+      const racers = people(7);
+      const { context, texts } = recordingCanvas();
+      const viewport = { width: 520, height: 700 };
+      const undrawn = simulate(mode, racers, 77);
+      const drawn = simulate(mode, racers, 77, (engine) => engine.render(context, viewport));
+      expect(drawn.speakingOrder).toEqual(undrawn.speakingOrder);
+      expect(drawn.seconds).toBe(undrawn.seconds);
+      for (const racer of racers) {
+        expect(texts.has(racer.emoji), `${racer.name}'s emoji`).toBe(true);
+        expect(texts.has(racer.name), racer.name).toBe(true);
+      }
+    });
+
+    it("calls lead changes and close finishes over a handful of Scrum Races", () => {
+      const cues = new Set<string>();
+      for (const seed of [1, 2, 3, 4, 5, 6]) {
+        for (const event of simulate(mode, people(11), seed).events) if (event.type === "commentary") cues.add(event.cue);
+      }
+      expect(cues.has("lead-change")).toBe(true);
+      expect(cues.has("close-finish")).toBe(true);
+    });
+
     it("draws commentary and sound cues the shell can play", () => {
       const race = simulate(mode, people(7), 3);
       expect(race.events.some((e) => e.type === "commentary")).toBe(true);
@@ -103,7 +126,9 @@ for (const id of arcade.available()) {
 }
 
 describe("the arcade", () => {
-  it("has 🔮 marble-pinball available", () => {
-    expect(arcade.available()).toContain("marble-pinball");
-  });
+  for (const id of ["marble-pinball", "duck-derby", "balloon-ascent"]) {
+    it(`has ${id} available`, () => {
+      expect(arcade.available()).toContain(id);
+    });
+  }
 });
