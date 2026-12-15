@@ -1,0 +1,3 @@
+# Local `wrangler dev` only. Copy to .dev.vars (gitignored) and choose any value.
+# The production value is set with `npx wrangler secret put ROSTER_SYNC_SECRET` and is never committed.
+ROSTER_SYNC_SECRET=replace-me-for-local-dev
