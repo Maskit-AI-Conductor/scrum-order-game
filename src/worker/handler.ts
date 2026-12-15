@@ -4,6 +4,7 @@
  */
 
 import { GAME_MODE_IDS, RULE_POLARITIES, type GameModeId, type RulePolarity } from "../shared/game-modes";
+import { koreaDate } from "../shared/korea-time";
 import { KNOWN_TEAM_MEMBERS, styleFor } from "../shared/member-styling";
 
 /** The slice of a KV namespace the Worker uses. Cloudflare's KVNamespace satisfies it. */
@@ -54,13 +55,6 @@ const ROSTER_KEY = "roster";
 async function loadRoster(env: Env): Promise<StoredRoster | null> {
   const raw = await env.SCRUM_KV.get(ROSTER_KEY);
   return raw === null ? null : (JSON.parse(raw) as StoredRoster);
-}
-
-const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
-
-/** The calendar date in Korea (UTC+9, no daylight saving) at `instant`, as YYYY-MM-DD. */
-function koreaDate(instant: Date): string {
-  return new Date(instant.getTime() + KST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
 async function readRoster(env: Env, deps: HandlerDeps): Promise<Response> {

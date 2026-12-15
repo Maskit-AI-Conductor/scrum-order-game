@@ -2,15 +2,98 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0E0A0C" />
     <title>Scrum Race</title>
-    <style>
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d0b0c; color: #f4eef0; font-family: Pretendard, system-ui, sans-serif; }
-      strong { color: #ce2c4f; }
-    </style>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏁%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <p><strong>Scrum Race</strong> 아케이드를 준비하고 있습니다.</p>
+    <header class="top">
+      <div class="brand"><span class="brand-mark">MASKIT</span><strong>SCRUM <b>RACE</b></strong></div>
+      <button id="mute" class="ghost" type="button" aria-pressed="false">🔊 소리 켬</button>
+    </header>
+
+    <main id="lobby" class="screen">
+      <div class="lobby-grid">
+        <section class="col">
+          <article id="mode-card" class="card mode-card" aria-live="polite">
+            <div class="mode-head">
+              <span id="mode-emoji" class="mode-emoji"></span>
+              <div class="mode-text">
+                <p class="eyebrow">오늘의 게임</p>
+                <h1 id="mode-name"></h1>
+                <p id="mode-desc" class="muted"></p>
+              </div>
+            </div>
+            <div class="mode-foot">
+              <span id="mode-polarity" class="badge"></span>
+              <button id="reroll" class="ghost" type="button">🎲 다른 게임</button>
+            </div>
+            <div id="chips" class="chips" role="group" aria-label="게임 모드 직접 선택"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>참가자</h2>
+              <span id="count" class="muted"></span>
+            </div>
+            <p id="roster-note" class="note"></p>
+            <div id="roster" class="roster"></div>
+            <form id="guest-form" class="guest" autocomplete="off">
+              <input id="guest-name" type="text" maxlength="20" placeholder="게스트 이름" aria-label="게스트 이름" />
+              <button class="ghost" type="submit">+ 게스트 이름 추가</button>
+            </form>
+            <p id="lobby-msg" class="note" role="status"></p>
+          </article>
+
+          <button id="start" class="cta" type="button" disabled>START</button>
+        </section>
+
+        <aside class="col">
+          <article class="card">
+            <div class="card-head"><h2>팀 기록</h2><span class="muted">모두가 함께 보는 Run History</span></div>
+            <div id="streaks" class="streaks"></div>
+            <h3>이번 주 1번 발언</h3>
+            <div id="weekly" class="weekly"></div>
+            <h3>최근 레이스</h3>
+            <ol id="recent" class="recent"></ol>
+          </article>
+        </aside>
+      </div>
+    </main>
+
+    <section id="race" class="screen" hidden>
+      <div class="race-top">
+        <strong id="race-mode"></strong>
+        <span id="race-polarity" class="badge"></span>
+        <span id="race-time" class="timer">0.0s</span>
+      </div>
+      <div class="bar" role="progressbar" aria-label="레이스 진행률" aria-valuemin="0" aria-valuemax="100"><i id="race-bar"></i></div>
+      <div class="race-body">
+        <div class="stage-wrap">
+          <canvas id="stage"></canvas>
+          <div id="countdown" class="countdown" hidden></div>
+          <p id="commentary" class="commentary"><span>🎙 중계</span><em id="commentary-line">곧 출발합니다!</em></p>
+        </div>
+        <ol id="hud" class="hud" aria-label="실시간 순위"></ol>
+      </div>
+    </section>
+
+    <div id="result" class="overlay" hidden>
+      <article class="card result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+        <p class="eyebrow" id="result-mode"></p>
+        <h1 id="result-title">발언 순서</h1>
+        <ol id="result-list" class="result-list"></ol>
+        <p id="result-msg" class="note" role="status"></p>
+        <div class="result-actions">
+          <button id="copy" class="ghost" type="button">📋 발언 순서 복사</button>
+          <button id="again" class="cta small" type="button">🎲 한 판 더</button>
+        </div>
+      </article>
+    </div>
+
     <script type="module" src="/assets/arcade.js"></script>
   </body>
 </html>
