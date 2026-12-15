@@ -350,6 +350,7 @@ export async function startArcade(arcade: GameModeRegistry): Promise<void> {
     const badge = polarityBadge(mode.info.rulePolarity);
     $("race-mode").textContent = `${mode.info.emoji} ${mode.info.name}`;
     $("race-polarity").textContent = badge.text;
+    $("race-polarity").title = badge.detail;
     $("race-polarity").classList.toggle("unusual", badge.unusual);
     $("lobby").hidden = true;
     $("race").hidden = false;
@@ -374,6 +375,11 @@ export async function startArcade(arcade: GameModeRegistry): Promise<void> {
     const now = new Date();
     const tags = streakTags(order, runs ?? []);
     $("result-mode").textContent = `${shortKoreaDate(now)} · ${info.emoji} ${info.name}`;
+    // The rule is repeated here, where the order is read out: a first-out order looks upside down without it.
+    const polarity = polarityBadge(info.rulePolarity);
+    $("result-polarity").textContent = polarity.text;
+    $("result-polarity").classList.toggle("unusual", polarity.unusual);
+    $("result-rule").textContent = polarity.unusual ? polarity.detail : "";
     $("result-list").replaceChildren(
       ...order.map((name, i) =>
         el("li", { style: { "--c": byName.get(name)?.color ?? "#B0B0B0" } }, [

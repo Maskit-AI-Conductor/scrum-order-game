@@ -8,7 +8,7 @@ Scrum Race was one monolithic `index.html`: a single marble course tuned as a "s
 
 Every Game Mode takes the same input (the people racing) and must hand back the same output (a complete Speaking Order). That contract is what lets the lobby, commentary, sound, result screen and Run History be written once, and lets a new Game Mode be added without touching the others.
 
-For the marble modes we stop faking liveliness with low gravity and bouncy balls. They run Matter.js at gravity 0.95 and restitution 0.18, with 2 physics substeps per frame, and moving obstacles carry a velocity that matches their motion. Excitement comes from course design, not from unphysical constants.
+For the marble modes we stop faking liveliness with low gravity and bouncy balls. They run Matter.js at gravity 0.95, with 2 physics substeps per frame, and moving obstacles carry a velocity that matches their motion. Restitution stays low: 0.18 for `marble-pinball`'s glass marbles and 0.22 for `plinko-drop`'s balls (spec #2, issue #7), which is as lively as a ball gets. Excitement comes from course design, not from unphysical constants.
 
 ## Considered Options
 

@@ -44,9 +44,9 @@ const SHARED_LINES: Readonly<Record<Exclude<CommentaryEvent["cue"], "moment">, r
   ],
 };
 
-/** The line for a commentary cue. `random` picks among variants. */
+/** The line for a commentary cue: the Game Mode's own wording if it gave one, else a shared line. `random` picks among variants. */
 export function lineFor(event: CommentaryEvent, random: () => number): string {
-  if (event.cue === "moment") return fillTemplate(event.template ?? "", event.names);
+  if (event.cue === "moment" || event.template) return fillTemplate(event.template ?? "", event.names);
   const variants = SHARED_LINES[event.cue];
   const template = variants[Math.min(variants.length - 1, Math.floor(random() * variants.length))]!;
   return fillTemplate(template, event.names);

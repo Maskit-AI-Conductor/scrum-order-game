@@ -28,7 +28,12 @@ describe("live HUD", () => {
 
 describe("Rule Polarity badge", () => {
   it("says in Korean who speaks first, and flags first-out as the unusual rule", () => {
-    expect(polarityBadge("first-in")).toEqual({ text: "🏁 먼저 골인 = 먼저 발언", unusual: false });
-    expect(polarityBadge("first-out")).toEqual({ text: "⚠️ 먼저 탈락 = 먼저 발언", unusual: true });
+    expect(polarityBadge("first-in")).toMatchObject({ text: "🏁 먼저 골인 = 먼저 발언", unusual: false });
+    expect(polarityBadge("first-out")).toMatchObject({ text: "⚠️ 먼저 탈락 = 먼저 발언", unusual: true });
+  });
+
+  it("spells the first-out rule out in full: first out speaks 1st, the last survivor speaks last", () => {
+    expect(polarityBadge("first-out").detail).toBe("먼저 탈락한 순서대로 1번부터 발언하고, 최후 생존자가 마지막에 발언합니다.");
+    expect(polarityBadge("first-in").detail).toBe("먼저 골인한 순서대로 발언합니다.");
   });
 });

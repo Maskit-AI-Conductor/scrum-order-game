@@ -32,14 +32,16 @@ export interface GameModeInfo {
 
 export type CommentaryCue = "lead-change" | "overtake" | "close-finish" | "moment";
 
-export type SoundCue = "impact" | "peg" | "splash" | "whoosh" | "finish" | "slowmo";
+export type SoundCue = "impact" | "peg" | "bell" | "crack" | "splash" | "whoosh" | "finish" | "slowmo";
 
 export type EngineEvent =
   /** `name` takes speaking slot `slot` (1-based). Rule Polarity is already applied. */
   | { type: "placement"; name: string; slot: number; atMs: number }
   /**
    * `names` fill the cue's line in order. A "moment" carries its own Korean `template`,
-   * e.g. "{0:이/가} 버킷 휠에 올라탔습니다!" (see shell/commentary).
+   * e.g. "{0:이/가} 버킷 휠에 올라탔습니다!" (see shell/commentary). Any other cue may carry one
+   * too, replacing the shared line: a first-out Game Mode must, since "takes the lead" there
+   * means next out.
    */
   | { type: "commentary"; cue: CommentaryCue; names: string[]; template?: string }
   /** `intensity` 0..1 scales loudness; `pitch` 0..1 picks a note where the cue is tonal. */

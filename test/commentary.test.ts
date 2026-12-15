@@ -22,6 +22,11 @@ describe("commentary lines", () => {
     expect(line).toBe("박지호가 배호연을 밀어냅니다!");
   });
 
+  it("lets a Game Mode word a shared cue itself, as a first-out Game Mode must", () => {
+    const line = lineFor({ type: "commentary", cue: "lead-change", names: ["박지호", "배호연"], template: "{0:이/가} 탈락 위기!" }, () => 0);
+    expect(line).toBe("박지호가 탈락 위기!");
+  });
+
   it("has a Korean line naming the people for every shared cue", () => {
     for (const cue of ["lead-change", "overtake", "close-finish"] as const) {
       const line = lineFor({ type: "commentary", cue, names: ["배호연", "박지호"] }, () => 0.3);

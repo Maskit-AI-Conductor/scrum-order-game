@@ -31,8 +31,9 @@ export function raceProgress(standings: readonly Standing[]): number {
   return standings.reduce((sum, s) => sum + s.progress, 0) / standings.length;
 }
 
-export function polarityBadge(polarity: RulePolarity): { text: string; unusual: boolean } {
+/** How a Game Mode's Rule Polarity is stated: `text` on a badge, `detail` where there is room for a sentence. */
+export function polarityBadge(polarity: RulePolarity): { text: string; detail: string; unusual: boolean } {
   return polarity === "first-out"
-    ? { text: "⚠️ 먼저 탈락 = 먼저 발언", unusual: true }
-    : { text: "🏁 먼저 골인 = 먼저 발언", unusual: false };
+    ? { text: "⚠️ 먼저 탈락 = 먼저 발언", detail: "먼저 탈락한 순서대로 1번부터 발언하고, 최후 생존자가 마지막에 발언합니다.", unusual: true }
+    : { text: "🏁 먼저 골인 = 먼저 발언", detail: "먼저 골인한 순서대로 발언합니다.", unusual: false };
 }

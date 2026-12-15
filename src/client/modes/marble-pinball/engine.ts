@@ -6,33 +6,33 @@
 
 import Matter from "matter-js";
 import { STEP_MS, type EngineEvent, type GameEngine, type GameMode, type Racer, type Standing } from "../../engine/contract";
+import {
+  createRealGravityWorld,
+  marbleBody,
+  nudgeIfStalled,
+  spinnerSnapshots,
+  turnSpinners,
+  type SpinnerSnapshot,
+  type Stallable,
+} from "../../engine/marble-kit";
 import { createNarrator } from "../../engine/narrator";
 import { GAME_MODE_CATALOG } from "../../engine/registry";
 import { createRng, shuffled } from "../../engine/rng";
 import { COURSE_WIDTH, MARBLE_RADIUS, PHYSICS, buildCourse, type Course } from "./course";
 import { createRenderer } from "./render";
 
-const { Engine, Bodies, Body, Composite, Events } = Matter;
+const { Engine, Composite, Events } = Matter;
 
-/** A marble slower than this (px per frame) is treated as not moving. */
-const STALL_SPEED = 0.15;
-/** How long a marble may sit still before a gentle sideways nudge. */
-const STALL_MS = 2500;
-const NUDGE_SPEED = 1.1;
 /** The photo finish: the leader's last stretch runs in slow motion, once. */
 const SLOWMO_DISTANCE = 96;
 const SLOWMO_SCALE = 0.35;
 const SLOWMO_FRAMES = 54;
 const CLOSE_FINISH_DISTANCE = 44;
 const MAX_SOUNDS_PER_FRAME = 3;
-const MARBLE_SIDES = 40;
 
-export interface Marble {
+export interface Marble extends Stallable {
   racer: Racer;
-  body: Matter.Body;
   slot: number | null;
-  stalledMs: number;
-  nudges: number;
 }
 
 /** A read-only look inside a marble Scrum Race, for drawing and for the physics invariants. */
@@ -40,8 +40,7 @@ export interface MarbleSnapshot {
   physics: { gravityY: number; substepsPerFrame: number; marbleRestitution: number; wallRestitution: number; pegRestitution: number };
   course: { width: number; startY: number; finishY: number; stages: string[] };
   marbles: { name: string; x: number; y: number; speed: number; placed: boolean; restitution: number }[];
-  /** `turnPerSubstep` is how far it actually turned; `angularVelocity` is what collisions see. */
-  spinners: { kind: string; angle: number; turnPerSubstep: number; angularVelocity: number }[];
+  spinners: SpinnerSnapshot[];
   slowMotion: boolean;
 }
 
@@ -59,25 +58,14 @@ export function createMarblePinball(
   const info = { ...marblePinballInfo, watchdogMs: options.watchdogMs ?? marblePinballInfo.watchdogMs };
   const rng = createRng(seed);
   const course: Course = buildCourse(rng());
-  const physics = Engine.create({ gravity: { x: 0, y: PHYSICS.gravityY, scale: 0.001 } });
-  physics.positionIterations = 8;
-  physics.velocityIterations = 6;
+  const physics = createRealGravityWorld();
   Composite.add(physics.world, course.bodies);
 
   // Start positions are shuffled by the seed, so no name or lobby position carries an advantage.
   const slots = course.startSlots(people.length);
   const marbles: Marble[] = shuffled(people, rng).map((racer, i) => {
     const slot = slots[i]!;
-    // Matter gives a circle this small only 10 sides, and a decagon will not roll down a shallow
-    // ramp. Build the marble as a many-sided polygon so it behaves as the sphere it is drawn as.
-    const body = Bodies.polygon(slot.x + (rng() - 0.5) * 2, slot.y, MARBLE_SIDES, MARBLE_RADIUS, {
-      restitution: PHYSICS.marbleRestitution,
-      friction: 0,
-      frictionStatic: 0,
-      frictionAir: 0.006,
-      density: 0.002,
-      label: "marble",
-    });
+    const body = marbleBody(slot.x + (rng() - 0.5) * 2, slot.y, MARBLE_RADIUS, PHYSICS.marbleRestitution);
     return { racer, body, slot: null, stalledMs: 0, nudges: 0 };
   });
   Composite.add(physics.world, marbles.map((m) => m.body));
@@ -127,16 +115,6 @@ export function createMarblePinball(
     pending.push({ type: "sound", cue: "finish", intensity: marble.slot === 1 ? 1 : 0.6, pitch: Math.min(1, marble.slot / marbles.length) });
   }
 
-  /** Turn each moving obstacle to where it belongs now, with the angular velocity of that turn. */
-  function turnSpinners() {
-    lastTurns = course.spinners.map((spinner) => {
-      const turn = spinner.angleAt(simulatedMs) - spinner.body.angle;
-      Body.setAngle(spinner.body, spinner.body.angle + turn);
-      Body.setAngularVelocity(spinner.body, turn);
-      return turn;
-    });
-  }
-
   function crossFinishLine() {
     const crossing = marbles
       .filter((m) => m.slot === null && m.body.position.y >= course.finishY)
@@ -154,15 +132,7 @@ export function createMarblePinball(
   }
 
   function nudgeStalled() {
-    for (const marble of marbles) {
-      if (marble.slot !== null) continue;
-      marble.stalledMs = marble.body.speed < STALL_SPEED ? marble.stalledMs + STEP_MS : 0;
-      if (marble.stalledMs <= STALL_MS) continue;
-      // Gentle and sideways only: enough to roll off whatever it balanced on, alternating sides.
-      const direction = (marble.nudges++ + (marble.body.position.x < COURSE_WIDTH / 2 ? 0 : 1)) % 2 === 0 ? 1 : -1;
-      Body.setVelocity(marble.body, { x: direction * NUDGE_SPEED, y: marble.body.velocity.y });
-      marble.stalledMs = 0;
-    }
+    for (const marble of marbles) if (marble.slot === null) nudgeIfStalled(marble, COURSE_WIDTH);
   }
 
   function narrate() {
@@ -204,7 +174,7 @@ export function createMarblePinball(
       if (slowmoFramesLeft > 0) slowmoFramesLeft--;
       for (let i = 0; i < PHYSICS.substepsPerFrame; i++) {
         simulatedMs += PHYSICS.substepMs * physics.timing.timeScale;
-        turnSpinners();
+        lastTurns = turnSpinners(course.spinners, simulatedMs);
         Engine.update(physics, PHYSICS.substepMs);
         crossFinishLine();
       }
@@ -240,13 +210,7 @@ export function createMarblePinball(
           placed: m.slot !== null,
           restitution: m.body.restitution,
         })),
-        spinners: course.spinners.map((spinner, i) => ({
-          kind: spinner.kind,
-          angle: spinner.body.angle,
-          turnPerSubstep: lastTurns[i]!,
-          // What the collision solver reads: the angle moved since the previous substep.
-          angularVelocity: spinner.body.angle - (spinner.body as Matter.Body & { anglePrev: number }).anglePrev,
-        })),
+        spinners: spinnerSnapshots(course.spinners, lastTurns),
         slowMotion: slowmoFramesLeft > 0,
       };
     },

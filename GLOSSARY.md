@@ -26,7 +26,7 @@ _Avoid_: Vacation skip, absence filter, auto-remove
 
 **Speaking Order**:
 The sequence, first to last, in which the people in a Scrum Race speak at the meeting.
-_Avoid_: Ranking, result, standings, finish order, turn order
+_Avoid_: Ranking, result, final standings, finish order, turn order
 
 **Run History**:
 The team's shared record of its most recent Scrum Races and the Speaking Order each one produced.

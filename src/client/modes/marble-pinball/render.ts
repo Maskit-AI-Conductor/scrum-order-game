@@ -1,7 +1,7 @@
 /** Drawing for 🔮 marble-pinball. Reads the simulation, never changes it. */
 
-import type Matter from "matter-js";
 import type { Viewport } from "../../engine/contract";
+import { drawEmoji, drawGlassMarble, drawNameTag, traceBody } from "../../engine/draw";
 import { COURSE_WIDTH, MARBLE_RADIUS, type Course } from "./course";
 import type { Marble } from "./engine";
 
@@ -18,14 +18,6 @@ const EDGE: Readonly<Record<string, string>> = {
   seesaw: "#FFD0DA",
 };
 
-function trace(ctx: CanvasRenderingContext2D, body: Matter.Body) {
-  const vertices = body.vertices;
-  ctx.beginPath();
-  ctx.moveTo(vertices[0]!.x, vertices[0]!.y);
-  for (let i = 1; i < vertices.length; i++) ctx.lineTo(vertices[i]!.x, vertices[i]!.y);
-  ctx.closePath();
-}
-
 export function createRenderer(scene: { course: Course; marbles: Marble[]; stage(): number; slowMotion(): boolean }) {
   const { course, marbles } = scene;
   let cameraY: number | null = null;
@@ -41,7 +33,7 @@ export function createRenderer(scene: { course: Course; marbles: Marble[]; stage
         ctx.shadowBlur = 6;
       }
       for (const part of parts) {
-        trace(ctx, part);
+        traceBody(ctx, part);
         ctx.fill();
         if (edge) {
           ctx.strokeStyle = edge;
@@ -86,38 +78,12 @@ export function createRenderer(scene: { course: Course; marbles: Marble[]; stage
 
   function drawMarbles(ctx: CanvasRenderingContext2D) {
     const racing = marbles.filter((m) => m.slot === null);
-    for (const marble of racing) {
-      const { x, y } = marble.body.position;
-      const glass = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, MARBLE_RADIUS);
-      glass.addColorStop(0, "#FFFFFF");
-      glass.addColorStop(0.35, marble.racer.color);
-      glass.addColorStop(1, "rgba(0,0,0,.55)");
-      ctx.fillStyle = marble.racer.color;
-      ctx.beginPath();
-      ctx.arc(x, y, MARBLE_RADIUS, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = glass;
-      ctx.globalAlpha = 0.75;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = "rgba(255,255,255,.7)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
+    for (const marble of racing) drawGlassMarble(ctx, marble.body.position.x, marble.body.position.y, MARBLE_RADIUS, marble.racer.color);
     // Labels on top of every marble, so a pack stays readable.
-    ctx.textAlign = "center";
     for (const marble of racing) {
       const { x, y } = marble.body.position;
-      ctx.font = "11px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-      ctx.textBaseline = "middle";
-      ctx.fillText(marble.racer.emoji, x, y + 0.5);
-      ctx.font = "700 9.5px Pretendard, system-ui, sans-serif";
-      ctx.textBaseline = "bottom";
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = "rgba(14,10,12,.85)";
-      ctx.strokeText(marble.racer.name, x, y - MARBLE_RADIUS - 2);
-      ctx.fillStyle = "#F8F8F8";
-      ctx.fillText(marble.racer.name, x, y - MARBLE_RADIUS - 2);
+      drawEmoji(ctx, marble.racer.emoji, x, y);
+      drawNameTag(ctx, marble.racer.name, x, y - MARBLE_RADIUS - 2);
     }
   }
 

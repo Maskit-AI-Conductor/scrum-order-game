@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { arcade } from "../src/client/modes";
+import { GAME_MODE_IDS } from "../src/shared/game-modes";
 import { people, recordingCanvas, simulate } from "./support/simulate";
 
 const HEAD_COUNTS = [2, 3, 7, 11];
@@ -126,9 +127,11 @@ for (const id of arcade.available()) {
 }
 
 describe("the arcade", () => {
-  for (const id of ["marble-pinball", "duck-derby", "ghost-ladder", "track-sprint", "balloon-ascent"]) {
-    it(`has ${id} available`, () => {
-      expect(arcade.available()).toContain(id);
-    });
-  }
+  it("has all seven Game Modes registered", () => {
+    expect(arcade.available()).toEqual([...GAME_MODE_IDS]);
+  });
+
+  it("declares first-out Rule Polarity for ice-bumper only", () => {
+    expect(arcade.available().filter((id) => arcade.get(id)!.info.rulePolarity === "first-out")).toEqual(["ice-bumper"]);
+  });
 });

@@ -109,7 +109,8 @@ h3 { font-size: .78rem; font-weight: 700; color: var(--key-l); letter-spacing: .
 
 .overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(14, 10, 12, .8); backdrop-filter: blur(6px); overflow: auto; }
 .result-card { width: min(440px, 100%); border-color: var(--key-d); box-shadow: 0 20px 80px rgba(206, 44, 79, .25); animation: fresh .35s ease-out; }
-.result-card h1 { margin: 6px 0 14px; }
+.result-card h1 { margin: 6px 0 10px; }
+.rule-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: .78rem; }
 .result-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; max-height: 52dvh; overflow: auto; }
 .result-list li { display: grid; grid-template-columns: 30px 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--panel-2); border-left: 4px solid var(--c); }
 .result-list .rank { font-weight: 900; font-size: 1.05rem; text-align: center; font-variant-numeric: tabular-nums; }

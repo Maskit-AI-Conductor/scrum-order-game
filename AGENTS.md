@@ -15,3 +15,7 @@ Canonical names, unchanged. See `docs/agents/triage-labels.md`.
 ### Domain docs
 
 Single-context. See `docs/agents/domain.md`.
+
+### Coding standards
+
+Game Mode physics, pacing and test rules, read when reviewing: `CODING_STANDARDS.md`.

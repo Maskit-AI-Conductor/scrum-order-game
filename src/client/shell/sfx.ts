@@ -15,8 +15,8 @@ export interface Sfx {
   fanfare(): void;
 }
 
-/** A pentatonic scale, so peg hits chime instead of clashing. */
-const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+/** A pentatonic scale, so peg hits chime instead of clashing: 14 notes, one for each row of the plinko board. */
+const PENTATONIC = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32];
 
 export function createSfx(initiallyMuted: boolean): Sfx {
   let context: AudioContext | null = null;
@@ -82,6 +82,17 @@ export function createSfx(initiallyMuted: boolean): Sfx {
       switch (cue) {
         case "peg":
           tone(PENTATONIC[Math.min(PENTATONIC.length - 1, Math.floor(pitch * PENTATONIC.length))]!, 0.16, 0.05 + level * 0.07, "triangle");
+          break;
+        case "bell": {
+          // A struck bell: a fundamental with an inharmonic partial ringing on above it.
+          const fundamental = pitch < 0.5 ? 1046.5 : 1318.51;
+          tone(fundamental, 0.7, 0.07 + level * 0.07, "sine");
+          tone(fundamental * 2.76, 0.45, 0.02 + level * 0.03, "sine");
+          break;
+        }
+        case "crack":
+          thud(0.05 + level * 0.12, 0.05, 5200);
+          tone(1800 + pitch * 1400, 0.09, 0.02 + level * 0.04, "square", 0.01, 600);
           break;
         case "impact":
           thud(0.06 + level * 0.16, 0.07, 500 + level * 1400);

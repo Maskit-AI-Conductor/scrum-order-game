@@ -9,17 +9,16 @@
  */
 
 import Matter from "matter-js";
+import { REAL_GRAVITY, bar as kitBar, material as kitMaterial, peg, surface, type Spinner as KitSpinner } from "../../engine/marble-kit";
 
 const { Bodies, Body } = Matter;
 
 /** The realistic-gravity constants (ADR-0002). Fix the course, not these. */
 export const PHYSICS = {
-  gravityY: 0.95,
+  ...REAL_GRAVITY,
   marbleRestitution: 0.18,
   wallRestitution: 0.08,
   pegRestitution: 0.25,
-  substepsPerFrame: 2,
-  substepMs: 1000 / 120,
 } as const;
 
 export const COURSE_WIDTH = 520;
@@ -30,13 +29,7 @@ const LEFT = WALL;
 const RIGHT = COURSE_WIDTH - WALL;
 const CENTER = COURSE_WIDTH / 2;
 
-/** A static body that is turned by hand each substep, carrying a matching angular velocity. */
-export interface Spinner {
-  body: Matter.Body;
-  kind: "wheel" | "seesaw";
-  /** The angle at simulated time `ms`. */
-  angleAt(ms: number): number;
-}
+export type Spinner = KitSpinner<"wheel" | "seesaw">;
 
 export interface Stage {
   name: string;
@@ -58,32 +51,11 @@ export interface Course {
   startSlots(count: number): { x: number; y: number }[];
 }
 
-const surface = { isStatic: true } as const;
+/** A course surface: everything a marble touches that is not a peg. */
+const material = <T extends Matter.Body>(body: T) => kitMaterial(body, PHYSICS.wallRestitution);
 
-/**
- * Matter resets a static body to friction 1 and restitution 0 when it is created, whatever the
- * options say, so a course piece gets its material here, afterwards. Surfaces are frictionless:
- * a marble is simulated as a many-sided polygon, and a polygon made to roll grinds to a crawl.
- */
-function material<T extends Matter.Body>(body: T, restitution: number = PHYSICS.wallRestitution): T {
-  body.friction = 0;
-  body.frictionStatic = 0;
-  body.restitution = restitution;
-  return body;
-}
-
-/** A straight static bar from (x0, y0) to (x1, y1), `thick` deep. */
-function bar(x0: number, y0: number, x1: number, y1: number, thick: number, label: string): Matter.Body {
-  const length = Math.hypot(x1 - x0, y1 - y0);
-  return material(
-    Bodies.rectangle((x0 + x1) / 2, (y0 + y1) / 2, length, thick, {
-      ...surface,
-      angle: Math.atan2(y1 - y0, x1 - x0),
-      label,
-      chamfer: { radius: Math.min(4, thick / 2 - 0.5) },
-    }),
-  );
-}
+const bar = (x0: number, y0: number, x1: number, y1: number, thick: number, label: string) =>
+  kitBar(x0, y0, x1, y1, thick, label, PHYSICS.wallRestitution);
 
 /** A sharp ridge with its point at (x, y), so no marble can balance where two slopes meet. */
 function ridge(x: number, y: number): Matter.Body {
@@ -178,8 +150,7 @@ export function buildCourse(phase: number): Course {
     // Even rows end in half-pegs set into the walls; odd rows sit between them.
     const first = row % 2 === 0 ? LEFT : LEFT + PEG_PITCH_X / 2;
     for (let x = first; x <= RIGHT + 0.5; x += PEG_PITCH_X) {
-      // Sixteen sides with a corner on top: a marble landing dead centre rolls off instead of perching.
-      bodies.push(material(Bodies.polygon(x, y, 16, PEG_RADIUS, { ...surface, angle: Math.PI / 16, label: "peg" }), PHYSICS.pegRestitution));
+      bodies.push(peg(x, y, PEG_RADIUS, PHYSICS.pegRestitution));
     }
   }
 
