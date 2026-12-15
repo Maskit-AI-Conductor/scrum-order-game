@@ -1,0 +1,21 @@
+// Worker `maskit-scrum-race`: serves the arcade build and its API on scrum.maskit.info (ADR-0001).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "maskit-scrum-race",
+  "account_id": "365a76a9e5a1c185206d461d496b1841",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "scrum.maskit.info", "custom_domain": true }],
+  "assets": {
+    // The arcade build. `npm run build` writes the bundle into ./public/assets.
+    "directory": "./public",
+    "binding": "ASSETS",
+    // The API always reaches the Worker, even if a file under public/api ever exists.
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [{ "binding": "SCRUM_KV", "id": "a81f822c56d84aa9880159b849eb4b0d" }],
+  "observability": { "enabled": true }
+  // ROSTER_SYNC_SECRET is a Worker secret, never committed:
+  //   production: npx wrangler secret put ROSTER_SYNC_SECRET
+  //   local dev:  copy .dev.vars.example to .dev.vars
+}
